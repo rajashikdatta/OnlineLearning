@@ -156,18 +156,6 @@ repo/
   - Gradient volatility mode
   - Optional drift-triggered restarts
 
-## Citation
-
-If you use this code in your research, please cite:
-
-```bibtex
-@inproceedings{vaol2026,
-  title={Online Learning with Volatility-Adaptive Step Sizes for Non-Stationary Time Series},
-  author={...},
-  booktitle={International Conference on Machine Learning},
-  year={2026}
-}
-```
 
 ## License
 
