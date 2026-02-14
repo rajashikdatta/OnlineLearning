@@ -1,0 +1,137 @@
+# Piecewise AR - Medium Difficulty Level
+# Moderate drift with higher noise
+
+experiment:
+  name: "piecewise_medium"
+  seed: 0
+  output_dir: "outputs"
+
+data:
+  type: "synthetic"
+  synthetic:
+    type: "piecewise"
+    T: 5000
+    p: 5
+    n_regimes: 5
+    changepoints: null
+    regime_coef_scale: 0.5
+    noise_std: 0.15
+    drift_strength: 1.0  # Normal coefficient changes
+    sigma_shock: 1.5  # Moderate-high noise variation
+
+model:
+  p: 5
+  include_intercept: true
+  constraint_radius: 10.0
+
+learners:
+  # OGD baselines
+  - name: "OGD_eta0.1"
+    type: "ogd"
+    eta0: 0.1
+  
+  - name: "OGD_eta0.05"
+    type: "ogd"
+    eta0: 0.05
+  
+  - name: "OGD_eta0.01"
+    type: "ogd"
+    eta0: 0.01
+  
+  # AdaGrad with clipping
+  - name: "AdaGrad"
+    type: "adagrad"
+    eta0: 0.5
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.5
+  
+  # RMSProp with clipping
+  - name: "RMSProp"
+    type: "rmsprop"
+    eta0: 0.1
+    beta: 0.9
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.5
+  
+  # VS-AdaGrad (new method combining AdaGrad with volatility scaling)
+  - name: "VS-AdaGrad"
+    type: "vs_adagrad"
+    eta0: 0.5
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.5
+    alpha: 0.1
+    rho: 0.995
+    gamma_min: 0.1
+    gamma_max: 2.0
+    volatility_mode: "residual"
+  
+  # VA-OMD variants
+  - name: "VA-OMD_th0.3"
+    type: "va_omd"
+    eta0: 0.2
+    alpha: 0.1
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    rho: 0.995
+    volatility_mode: "residual"
+    use_restart: true
+    detector_type: "page_hinkley"
+    detector_threshold: 0.3
+    detector_warmup: 50
+    restart_weights: false
+    detector_signal: "residual"
+  
+  - name: "VA-OMD_th0.5"
+    type: "va_omd"
+    eta0: 0.2
+    alpha: 0.1
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    rho: 0.995
+    volatility_mode: "residual"
+    use_restart: true
+    detector_type: "page_hinkley"
+    detector_threshold: 0.5
+    detector_warmup: 50
+    restart_weights: false
+    detector_signal: "residual"
+  
+  - name: "VA-OMD_th0.8"
+    type: "va_omd"
+    eta0: 0.2
+    alpha: 0.1
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    rho: 0.995
+    volatility_mode: "residual"
+    use_restart: true
+    detector_type: "page_hinkley"
+    detector_threshold: 0.8
+    detector_warmup: 50
+    restart_weights: false
+    detector_signal: "residual"
+
+evaluation:
+  oracle_window: 100
+  oracle_ridge_alpha: 0.01
+  loss_type: "square"
+  compute_segment_metrics: true
+  compute_recovery_times: true
+  recovery_threshold: 0.1
+  detection_tolerance: 50
+
+plots:
+  generate_plots: true
+  save_pdf: true
+  save_png: true
+  dpi: 150
+  plot_segment_losses: true
+  plot_recovery_times: true
+  plot_rolling_zoom: true
+  rolling_zoom_window: 200

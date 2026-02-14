@@ -1,0 +1,61 @@
+# Quick test for V2 features
+experiment:
+  name: "test_v2"
+  seed: 42
+  output_dir: "outputs"
+
+data:
+  type: "synthetic"
+  synthetic:
+    type: "piecewise"
+    T: 500
+    p: 3
+    n_regimes: 3
+    changepoints: [150, 300]
+    regime_coef_scale: 0.5
+    noise_std: 0.1
+
+model:
+  p: 3
+  include_intercept: true
+  constraint_radius: 10.0
+
+learners:
+  - name: "OGD"
+    type: "ogd"
+    eta0: 0.1
+  
+  - name: "VA-OMD_v2"
+    type: "va_omd"
+    eta0: 0.2
+    alpha: 0.1
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    rho: 0.995
+    volatility_mode: "residual"
+    use_restart: true
+    detector_type: "page_hinkley"
+    detector_threshold: 20.0
+    detector_warmup: 30
+    restart_weights: false
+    detector_signal: "residual"
+
+evaluation:
+  oracle_window: 50
+  oracle_ridge_alpha: 0.01
+  loss_type: "square"
+  compute_segment_metrics: true
+  compute_recovery_times: true
+  recovery_threshold: 0.1
+  detection_tolerance: 50
+
+plots:
+  generate_plots: true
+  save_pdf: false
+  save_png: true
+  dpi: 100
+  plot_segment_losses: true
+  plot_recovery_times: true
+  plot_rolling_zoom: true
+  rolling_zoom_window: 100

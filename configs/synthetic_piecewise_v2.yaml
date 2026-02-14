@@ -1,0 +1,146 @@
+# Synthetic Piecewise AR Experiment Configuration V2
+# Tests volatility-adaptive methods with discounted accumulator and tuned detectors
+
+experiment:
+  name: "synthetic_piecewise_v2"
+  seed: 42
+  output_dir: "outputs"
+
+data:
+  type: "synthetic"
+  synthetic:
+    type: "piecewise"
+    T: 5000
+    p: 5
+    n_regimes: 5
+    changepoints: null  # Auto-computed: evenly spaced
+    regime_coef_scale: 0.5
+    noise_std: 0.1
+    regime_noise_stds: [0.1, 0.2, 0.1, 0.3, 0.1]  # Varying noise per regime
+
+model:
+  p: 5
+  include_intercept: true
+  constraint_radius: 10.0
+
+learners:
+  # Baseline: Fixed learning rate OGD
+  - name: "OGD_eta0.1"
+    type: "ogd"
+    eta0: 0.1
+  
+  # Baseline: OGD with smaller step
+  - name: "OGD_eta0.01"
+    type: "ogd"
+    eta0: 0.01
+  
+  # Baseline: AdaGrad with clipping
+  - name: "AdaGrad_v2"
+    type: "adagrad"
+    eta0: 0.5
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.5
+  
+  # Baseline: RMSProp with clipping
+  - name: "RMSProp_v2"
+    type: "rmsprop"
+    eta0: 0.1
+    beta: 0.9
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.1
+  
+  # Proposed: VA-OMD v2 with discounted accumulator
+  - name: "VA-OMD_v2_residual"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    rho: 0.995
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "residual"
+  
+  # Proposed: VA-OMD v2 with gradient volatility
+  - name: "VA-OMD_v2_gradient"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    rho: 0.995
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "gradient"
+  
+  # Proposed: VA-OMD v2 with restart (threshold=10)
+  - name: "VA-OMD_v2_restart_th10"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    rho: 0.995
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "residual"
+    use_restart: true
+    detector_type: "page_hinkley"
+    detector_threshold: 10.0
+    detector_warmup: 30
+    restart_weights: false
+    detector_signal: "residual"
+  
+  # Proposed: VA-OMD v2 with restart (threshold=20)
+  - name: "VA-OMD_v2_restart_th20"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    rho: 0.995
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "residual"
+    use_restart: true
+    detector_type: "page_hinkley"
+    detector_threshold: 20.0
+    detector_warmup: 30
+    restart_weights: false
+    detector_signal: "residual"
+  
+  # Proposed: VA-OMD v2 with restart (threshold=30)
+  - name: "VA-OMD_v2_restart_th30"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    rho: 0.995
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "residual"
+    use_restart: true
+    detector_type: "page_hinkley"
+    detector_threshold: 30.0
+    detector_warmup: 30
+    restart_weights: false
+    detector_signal: "residual"
+
+evaluation:
+  oracle_window: 100
+  oracle_ridge_alpha: 0.01
+  compute_regret: true
+  loss_type: "square"
+  # Enable segment-level metrics for piecewise data
+  compute_segment_metrics: true
+  compute_recovery_times: true
+
+plots:
+  generate_plots: true
+  save_pdf: true
+  save_png: true
+  figsize: [10, 6]
+  dpi: 150
+  style: "seaborn-v0_8-whitegrid"
+  # Enable new plots
+  plot_segment_losses: true
+  plot_recovery_times: true
+  plot_rolling_loss_zoom: true

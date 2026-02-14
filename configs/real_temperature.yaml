@@ -1,0 +1,85 @@
+# Real Temperature Dataset Experiment Configuration
+# 
+# IMPORTANT: This config expects a CSV file at data/temperature.csv
+# The CSV should have columns:
+#   - date (or Date, timestamp): datetime column
+#   - temperature (or value, temp): numeric temperature values
+#
+# Example format:
+#   date,temperature
+#   2020-01-01,5.2
+#   2020-01-02,4.8
+#   ...
+
+experiment:
+  name: "real_temperature"
+  seed: 42
+  output_dir: "outputs"
+
+data:
+  type: "real"
+  real:
+    source: "temperature"
+    path: "data/temperature.csv"
+    date_col: "date"
+    value_col: "temperature"
+    standardize: true
+    handle_missing: "ffill"
+
+model:
+  p: 7  # Weekly seasonality for daily data
+  include_intercept: true
+  constraint_radius: 10.0
+
+learners:
+  # Baseline: Fixed learning rate OGD
+  - name: "OGD_eta0.1"
+    type: "ogd"
+    eta0: 0.1
+  
+  - name: "OGD_eta0.01"
+    type: "ogd"
+    eta0: 0.01
+  
+  # Baseline: AdaGrad
+  - name: "AdaGrad"
+    type: "adagrad"
+    eta0: 0.5
+    eps: 1.0e-8
+  
+  # Baseline: RMSProp
+  - name: "RMSProp"
+    type: "rmsprop"
+    eta0: 0.1
+    beta: 0.9
+    eps: 1.0e-8
+  
+  # Proposed: VA-OMD with residual volatility
+  - name: "VA-OMD_residual"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    eps: 1.0e-8
+    volatility_mode: "residual"
+  
+  # Proposed: VA-OMD with gradient volatility
+  - name: "VA-OMD_gradient"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    eps: 1.0e-8
+    volatility_mode: "gradient"
+
+evaluation:
+  oracle_window: 100
+  oracle_ridge_alpha: 0.01
+  compute_regret: true
+  loss_type: "square"
+
+plots:
+  generate_plots: true
+  save_pdf: true
+  save_png: true
+  figsize: [10, 6]
+  dpi: 150
+  style: "seaborn-v0_8-whitegrid"

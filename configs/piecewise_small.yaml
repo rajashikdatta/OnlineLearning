@@ -1,0 +1,133 @@
+# Piecewise AR - Small Difficulty Level
+# Subtle drift with moderate noise for easier detection
+
+experiment:
+  name: "piecewise_small"
+  seed: 0
+  output_dir: "outputs"
+
+data:
+  type: "synthetic"
+  synthetic:
+    type: "piecewise"
+    T: 5000
+    p: 5
+    n_regimes: 5
+    changepoints: null  # Evenly spaced
+    regime_coef_scale: 0.3
+    noise_std: 0.1
+    drift_strength: 0.5  # Small coefficient changes
+    sigma_shock: 1.2  # Moderate noise variation
+
+model:
+  p: 5
+  include_intercept: true
+  constraint_radius: 10.0
+
+learners:
+  # OGD baselines
+  - name: "OGD_eta0.1"
+    type: "ogd"
+    eta0: 0.1
+  
+  - name: "OGD_eta0.05"
+    type: "ogd"
+    eta0: 0.05
+  
+  - name: "OGD_eta0.01"
+    type: "ogd"
+    eta0: 0.01
+  
+  # AdaGrad with clipping
+  - name: "AdaGrad"
+    type: "adagrad"
+    eta0: 0.5
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.5
+  
+  # RMSProp with clipping (V5: set eta_max to allow variation)
+  - name: "RMSProp"
+    type: "rmsprop"
+    eta0: 0.1
+    beta: 0.9
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.5  # V5: increased to allow eta to vary, but not too high
+  
+  # VS-AdaGrad (V6: new method combining AdaGrad with volatility scaling)
+  - name: "VS-AdaGrad"
+    type: "vs_adagrad"
+    eta0: 0.5
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.5
+    alpha: 0.1
+    rho: 0.995
+    gamma_min: 0.1
+    gamma_max: 2.0
+    volatility_mode: "residual"
+  
+  # V5: VA-OMD without restart (lower eta0 sweep)
+  - name: "VA-OMD_eta0.03"
+    type: "va_omd"
+    eta0: 0.03
+    alpha: 0.1
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.03  # V5: eta_max = eta0
+    rho: 0.995
+    volatility_mode: "residual"
+    use_restart: false
+  
+  - name: "VA-OMD_eta0.05"
+    type: "va_omd"
+    eta0: 0.05
+    alpha: 0.1
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.05
+    rho: 0.995
+    volatility_mode: "residual"
+    use_restart: false
+  
+  - name: "VA-OMD_eta0.08"
+    type: "va_omd"
+    eta0: 0.08
+    alpha: 0.1
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.08
+    rho: 0.995
+    volatility_mode: "residual"
+    use_restart: false
+  
+  - name: "VA-OMD_eta0.1"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.1
+    rho: 0.995
+    volatility_mode: "residual"
+    use_restart: false
+
+evaluation:
+  oracle_window: 100
+  oracle_ridge_alpha: 0.01
+  loss_type: "square"
+  compute_segment_metrics: true
+  compute_recovery_times: true
+  recovery_threshold: 0.1
+  detection_tolerance: 50
+
+plots:
+  generate_plots: true
+  save_pdf: true
+  save_png: true
+  dpi: 150
+  plot_segment_losses: true
+  plot_recovery_times: true
+  plot_rolling_zoom: true
+  rolling_zoom_window: 200

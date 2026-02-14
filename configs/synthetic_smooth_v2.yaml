@@ -1,0 +1,107 @@
+# Synthetic Smooth Drift AR Experiment Configuration V2
+# Tests volatility-adaptive methods with discounted accumulator on slowly drifting data
+
+experiment:
+  name: "synthetic_smooth_v2"
+  seed: 42
+  output_dir: "outputs"
+
+data:
+  type: "synthetic"
+  synthetic:
+    type: "smooth"
+    T: 5000
+    p: 5
+    coef_drift_std: 0.001
+    noise_std: 0.1
+    coef_bounds: [-0.5, 0.5]
+
+model:
+  p: 5
+  include_intercept: true
+  constraint_radius: 10.0
+
+learners:
+  # Baseline: Fixed learning rate OGD
+  - name: "OGD_eta0.1"
+    type: "ogd"
+    eta0: 0.1
+  
+  - name: "OGD_eta0.05"
+    type: "ogd"
+    eta0: 0.05
+  
+  # Baseline: AdaGrad with clipping
+  - name: "AdaGrad_v2"
+    type: "adagrad"
+    eta0: 0.5
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.5
+  
+  # Baseline: RMSProp with clipping
+  - name: "RMSProp_v2"
+    type: "rmsprop"
+    eta0: 0.1
+    beta: 0.9
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.1
+  
+  # Proposed: VA-OMD v2 with discounted accumulator
+  - name: "VA-OMD_v2_residual"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    rho: 0.995
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "residual"
+  
+  # Proposed: VA-OMD v2 with gradient volatility
+  - name: "VA-OMD_v2_gradient"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.1
+    rho: 0.995
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "gradient"
+  
+  # Proposed: VA-OMD v2 with slower adaptation (higher rho)
+  - name: "VA-OMD_v2_slow"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.3
+    rho: 0.998
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "residual"
+  
+  # Proposed: VA-OMD v2 with faster adaptation (lower rho)
+  - name: "VA-OMD_v2_fast"
+    type: "va_omd"
+    eta0: 0.1
+    alpha: 0.05
+    rho: 0.99
+    eps: 1.0e-8
+    eta_min: 1.0e-4
+    eta_max: 0.2
+    volatility_mode: "residual"
+
+evaluation:
+  oracle_window: 100
+  oracle_ridge_alpha: 0.01
+  compute_regret: true
+  loss_type: "square"
+
+plots:
+  generate_plots: true
+  save_pdf: true
+  save_png: true
+  figsize: [10, 6]
+  dpi: 150
+  style: "seaborn-v0_8-whitegrid"
